@@ -1,54 +1,61 @@
 # Impacto dos Desafios de Bem-Estar no engajamento (case PM3Fit)
 
-Case de análise de negócios sobre um aplicativo de saúde e bem-estar que lançou uma funcionalidade de desafios. A pergunta é se participar dos desafios aumenta a atividade dos usuários no app. O case vem do curso para Analista de Dados da PM3, e os dados não estão neste repositório.
+Case de análise de negócios sobre o PM3Fit, aplicativo de saúde e bem-estar que lançou desafios diários e semanais de atividade física, sono e saúde mental. O projeto avalia se os desafios aumentaram o engajamento e a retenção, quais tipos de desafio têm mais adesão e quais perfis de usuário mais participam.
 
-## Pergunta de negócio
+**Resultado atual:** os participantes aumentaram a média de atividades semanais cerca de 16% a mais que os não participantes, mas o efeito não é estatisticamente significativo (p = 0,14). O resultado é inconclusivo e está detalhado abaixo.
 
-Os Desafios de Bem-Estar aumentaram a média de atividades por usuário por semana?
+## Problema de negócio
 
-## Método
+O time de produto lançou os desafios com a meta de aumentar o engajamento em 20% em 6 meses, mas não sabe se a funcionalidade contribui para isso. Sem essa resposta, há risco de manter investimento em uma funcionalidade sem efeito e não há base para personalizar os desafios por perfil de usuário.
 
-- **Estruturação do problema:** SCQA e árvore de hipóteses (MECE), antes de abrir os dados.
-- **Preparação dos dados:** SQL e Python (PySpark e pandas) no Databricks. A base tem uma linha por usuário e semana, com 1.000 usuários e 20 meses de atividades.
-- **Estimador:** diferença em diferenças (capítulo 13 do livro *Causal Inference for the Brave and True*, na versão em português). Compara a variação de atividades dos participantes com a dos não participantes, entre duas janelas de 10 semanas.
-  - Antes: 22/05/2023 a 24/07/2023, anterior ao primeiro desafio.
-  - Depois: 22/07/2024 a 23/09/2024, posterior ao último desafio.
-  - Entraram só usuários presentes na base desde 22/05/2023: 860 usuários, sendo 354 participantes e 506 não participantes.
-- **Verificação da suposição de tendências paralelas:** regressão `atividades ~ semana * participante` no período anterior aos desafios, com erro padrão agrupado por usuário.
-- **Significância do efeito:** regressão `atividades ~ participante * periodo`, com erro padrão agrupado por usuário.
+**Pergunta principal:** os desafios aumentaram o engajamento e a retenção dos usuários?
 
-## Resultados
+## Estrutura da análise
+
+O problema foi estruturado com SCQA e árvore de hipóteses antes da análise dos dados. Cada hipótese define métrica, comparação, período e critério.
+
+| Pilar | Hipótese | Status |
+|---|---|---|
+| 1. Impacto | 1.1 Participantes aumentam mais as atividades semanais que não participantes | Primeira versão concluída |
+| | 1.2 Participantes têm menor taxa de churn que não participantes | A fazer |
+| 2. Desafios mais populares | 2.1 e 2.2 Desafios de alta intensidade têm adesão e conclusão menores que os de baixa intensidade e saúde mental | A fazer |
+| 3. Perfil dos participantes | 3.1 Idade, 3.2 distância da academia e 3.3 plano pago ou grátis influenciam a adesão | A fazer |
+
+## Dados
+
+Sete tabelas em CSV: atividades, desafios, participação em desafios, check-ins e posts, planos, perfil do usuário e visitas semanais à academia. São 1.000 usuários, 50 desafios e cerca de 500 participações.
+
+Visitas à academia e nível de sedentarismo ficaram fora das métricas de engajamento porque não medem o uso do aplicativo. Check-ins também ficaram fora como métrica principal porque cerca de 82% coincidem com o registro de atividades.
+
+## Resultado da hipótese 1.1
+
+Diferença em diferenças entre 354 participantes e 506 não participantes, comparando duas janelas de 10 semanas: antes do primeiro desafio (22/05/2023 a 24/07/2023) e depois do último (22/07/2024 a 23/09/2024). Erro padrão agrupado por usuário.
 
 | Grupo | Antes | Depois | Variação |
 |---|---|---|---|
 | Participantes | 0,0927 | 0,1102 | +0,0175 |
 | Não participantes | 0,0990 | 0,1018 | +0,0028 |
 
-- **Diferença em diferenças:** +0,0147 atividade por usuário por semana, cerca de 16% sobre o nível anterior dos participantes.
-- **Significância:** p-valor de 0,14 e intervalo de confiança de 95% de -0,005 a +0,034.
-- **Tendências paralelas:** diferença de inclinação de 0,0015 atividade por semana antes dos desafios, com p-valor de 0,518. Não há diferença detectável, mas o teste cobre só 10 semanas.
+- **Efeito estimado:** +0,0147 atividade por usuário por semana, cerca de 16% sobre o nível anterior dos participantes.
+- **Significância:** p-valor de 0,14, intervalo de confiança de 95% de -0,005 a +0,034.
+- **Tendências paralelas:** sem diferença detectável antes dos desafios (p = 0,518), com teste limitado a 10 semanas.
 
-![Contrafactual](contrafactual.png)
+**Interpretação:** os dados não confirmam nem descartam o efeito. A métrica é rara (39% dos usuários não registraram atividade nas 10 semanas anteriores), o que reduz a precisão. A participação não foi sorteada, então usuários mais motivados podem ter escolhido participar.
 
-## Interpretação
-
-O resultado é inconclusivo. Não é possível rejeitar a hipótese de que os desafios não tiveram efeito, e os dados também são compatíveis com um aumento superior a 30%. Isso não mostra que os desafios não funcionam. Mostra que a medição não tem precisão suficiente, principalmente porque a métrica é rara: 39% dos usuários não registraram nenhuma atividade nas 10 semanas anteriores aos desafios.
-
-## Limitações
-
-- A participação não foi sorteada, então usuários mais motivados podem ter escolhido participar.
-- A análise mede o efeito que permaneceu depois do fim dos desafios, não o efeito durante a participação.
-- O período "depois" começa na mesma data para todos, e mistura usuários que fizeram o primeiro desafio quase um ano antes com outros que terminaram há poucas semanas.
-
-## Recomendação
-
-Um resultado inconclusivo não justifica remover a funcionalidade. Para obter uma resposta confiável, a recomendação é um experimento com sorteio de quem recebe os desafios, analisado pelo grupo sorteado (intenção de tratar). Pela estimativa com os dados atuais, seriam necessários cerca de 4.000 usuários por grupo para detectar um efeito de 16%, considerando que cerca de 40% dos convidados participam.
+**Recomendação:** não remover a funcionalidade com base nesse resultado. Para uma resposta confiável, rodar um experimento com sorteio de quem recebe os desafios. Pela estimativa atual, seriam necessários cerca de 4.000 usuários por grupo para detectar um efeito de 16%.
 
 ## Próximos passos
 
-- Aplicar o método do capítulo 24 (diferença em diferenças com adoção escalonada e estudo de eventos), usando a data de início de cada participante e todas as semanas da base.
-- Analisar tipos de desafio e perfil dos participantes (faixa etária).
+- Diferença em diferenças com adoção escalonada, usando a semana do primeiro desafio de cada usuário.
+- Hipótese 1.2 (churn) e pilares 2 e 3.
+- Caso o efeito seja confirmado, modelo de segmentação para recomendar desafios por perfil.
 
-## Conteúdo do repositório
+## Atualizações
 
-- `desafio_pm3.ipynb`: notebook do Databricks com a análise (exportado sem as saídas das células).
+- dd/mm/aaaa: hipótese 1.1 concluída (primeira versão). [post no LinkedIn](link)
+
+## Ferramentas e conteúdo
+
+Databricks, SQL, Python (PySpark e pandas).
+
+- `desafio_pm3.ipynb`: notebook com a análise (exportado sem as saídas das células).

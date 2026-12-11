@@ -1,8 +1,6 @@
-# Impacto dos Desafios de Bem-Estar no engajamento (case PM3Fit)
+# Impacto dos Desafios de Bem-Estar no engajamento e retenção (case PM3Fit)
 
-Case de análise de negócios sobre o PM3Fit, aplicativo de saúde e bem-estar que lançou desafios diários e semanais de atividade física, sono e saúde mental. O projeto avalia se os desafios aumentaram o engajamento e a retenção, quais tipos de desafio têm mais adesão e quais perfis de usuário mais participam.
-
-**Resultado atual:** os participantes aumentaram a média de atividades semanais cerca de 16% a mais que os não participantes, mas o efeito não é estatisticamente significativo (p = 0,14). O resultado é inconclusivo e está detalhado abaixo.
+Case de análise de negócios sobre o PM3Fit, aplicativo de saúde e bem-estar que lançou uma nova funcionalidade de desafios semanais de atividade física, sono e saúde mental. O projeto avalia se os desafios aumentaram o engajamento e a retenção, quais tipos de desafio têm mais adesão e quais perfis de usuário mais participam.
 
 ## Problema de negócio
 
@@ -23,39 +21,81 @@ O problema foi estruturado com SCQA e árvore de hipóteses antes da análise do
 
 ## Dados
 
-Sete tabelas em CSV: atividades, desafios, participação em desafios, check-ins e posts, planos, perfil do usuário e visitas semanais à academia. São 1.000 usuários, 50 desafios e cerca de 500 participações.
+Base de dados: atividades, desafios, participação em desafios, check-ins e posts, planos, perfil do usuário e visitas semanais à academia.
 
-Visitas à academia e nível de sedentarismo ficaram fora das métricas de engajamento porque não medem o uso do aplicativo. Check-ins também ficaram fora como métrica principal porque cerca de 82% coincidem com o registro de atividades.
+A base contém 1.000 usuários, 50 desafios. 400 usuários participaram dos desafios e 600 não participaram. O histórico de atividades e check-ins vai de janeiro de 2023 a novembro de 2024.
 
-## Resultado da hipótese 1.1
+Visitas à academia e nível de sedentarismo ficaram fora das métricas de engajamento porque não medem o uso do aplicativo. Check-ins também ficaram fora como métrica principal de engajamento porque cerca de 82% coincidem com o registro de atividades.
+
+## Hipótese 1.1 - Participantes aumentam mais as atividades semanais que não participantes?
+
+### Contexto
+
+Os desafios ocorreram de 01/08/2023 a 16/07/2024 e qualquer usuário podia participar por escolha própria. Como não houve sorteio, comparar apenas o antes e depois dos participantes mistura o efeito dos desafios com mudanças que ocorreriam de qualquer forma, como sazonalidade e variação geral de uso do aplicativo.
+
+Para separar os dois efeitos, foi usada a diferença em diferenças (DiD). O método compara a variação das atividades dos participantes com a variação dos não participantes no mesmo período. A variação dos não participantes representa o que teria acontecido aos participantes sem os desafios, desde que os dois grupos seguissem tendências paralelas antes do início.
+
+A métrica é a média de atividades registradas por usuário por semana, contando zero nas semanas sem registro.
+
+### Hipóteses estatísticas
+
+- **Hipótese nula (H0):** o efeito dos desafios é zero. A variação das atividades semanais dos participantes é igual à dos não participantes.
+- **Hipótese alternativa (H1):** o efeito dos desafios é diferente de zero. A variação dos participantes difere da dos não participantes.
+
+O teste é bilateral, com nível de significância de 5%. Se o p-valor for menor que 0,05 (ou o intervalo de confiança de 95% não incluir o zero), rejeita-se H0. Caso contrário, não há evidência suficiente para rejeitá-la, o que não prova que o efeito seja zero.
+
+### Método e amostra
 
 Diferença em diferenças entre 354 participantes e 506 não participantes, comparando duas janelas de 10 semanas: antes do primeiro desafio (22/05/2023 a 24/07/2023) e depois do último (22/07/2024 a 23/09/2024). Erro padrão agrupado por usuário.
+
+A amostra reúne os 860 usuários que já tinham entrado no aplicativo em 22/05/2023, início da janela anterior. Os usuários que entraram depois não têm observações antes dos desafios e ficaram de fora.
+
+### Resultado
 
 | Grupo | Antes | Depois | Variação |
 |---|---|---|---|
 | Participantes | 0,0927 | 0,1102 | +0,0175 |
 | Não participantes | 0,0990 | 0,1018 | +0,0028 |
 
-- **Efeito estimado:** +0,0147 atividade por usuário por semana, cerca de 16% sobre o nível anterior dos participantes.
+- **Comparação simples antes e depois:** olhando só os participantes, a variação seria de +0,0175 (cerca de 19% sobre o nível anterior). Esse número inclui a variação que também ocorreu entre os não participantes, por isso superestima o efeito.
+- **Efeito estimado (DiD):** +0,0147 atividade por usuário por semana, cerca de 16% sobre o nível anterior dos participantes.
 - **Significância:** p-valor de 0,14, intervalo de confiança de 95% de -0,005 a +0,034.
+- **Decisão sobre H0:** como o p-valor (0,14) é maior que 0,05 e o intervalo inclui o zero, não se rejeita H0.
 - **Tendências paralelas:** sem diferença detectável antes dos desafios (p = 0,518), com teste limitado a 10 semanas.
 
-**Interpretação:** os dados não confirmam nem descartam o efeito. A métrica é rara (39% dos usuários não registraram atividade nas 10 semanas anteriores), o que reduz a precisão. A participação não foi sorteada, então usuários mais motivados podem ter escolhido participar.
+**Interpretação:** os dados não confirmam nem descartam o efeito. O resultado é inconclusivo.
 
 **Recomendação:** não remover a funcionalidade com base nesse resultado. Para uma resposta confiável, rodar um experimento com sorteio de quem recebe os desafios. Pela estimativa atual, seriam necessários cerca de 4.000 usuários por grupo para detectar um efeito de 16%.
 
-## Próximos passos
+### Limitações da base para medir o efeito
 
-- Diferença em diferenças com adoção escalonada, usando a semana do primeiro desafio de cada usuário.
-- Hipótese 1.2 (churn) e pilares 2 e 3.
-- Caso o efeito seja confirmado, modelo de segmentação para recomendar desafios por perfil.
+- **Métrica de baixa ocorrência:** a média é de cerca de 0,1 atividade por usuário por semana, e 39% dos usuários não registraram nenhuma atividade nas 10 semanas anteriores. Com poucos eventos por usuário, a variação aleatória entre semanas é grande em relação ao efeito que se quer medir (+0,0147). Esse é o principal motivo de o intervalo de confiança ser largo.
+- **Intervalo de confiança amplo:** o intervalo vai de -0,005 a +0,034, o que equivale a cerca de -5% a +37% sobre o nível anterior dos participantes. Ele é compatível tanto com efeito nulo quanto com efeito relevante para o negócio.
+- **Amostra pequena para essa métrica:** 354 participantes é pouco para detectar um efeito de 16% em uma métrica rara. Os cerca de 4.000 usuários por grupo estimados para um experimento são muito maiores que a base disponível.
+- **Participação por escolha:** usuários mais motivados podem ter escolhido participar, e o DiD só corrige essa diferença se ela for estável ao longo do tempo.
+- **Teste de tendências paralelas curto:** o teste usa apenas 10 semanas antes dos desafios. A ausência de diferença detectada nesse período não garante que as tendências seriam paralelas depois.
+- **Janelas de 10 semanas:** o resultado depende das semanas escolhidas e não mostra se o efeito cresce ou some ao longo dos meses.
 
-## Atualizações
+## Aprendizados do projeto até aqui
 
-- dd/mm/aaaa: hipótese 1.1 concluída (primeira versão). [post no LinkedIn](link)
+- **Avaliar a métrica antes do método.** A baixa frequência da métrica (média perto de 0,1 atividade por usuário por semana, com 39% dos usuários sem registro na janela anterior) só ficou clara depois da estimativa. Nos próximos projetos, a distribuição da métrica e a proporção de zeros entram no planejamento da análise, antes da escolha do método.
+- **Estimar o poder da análise antes de rodá-la.** Com o erro padrão desta análise (cerca de 0,010), a base só detectaria, com 80% de poder, efeitos de cerca de 30% sobre o nível anterior dos participantes. Calcular o efeito mínimo detectável no início mostra se a base consegue responder a pergunta ou se o resultado tende a ser inconclusivo.
+- **Resultado inconclusivo também é resultado.** Com p = 0,14 e intervalo de confiança de -0,005 a +0,034, a conclusão correta é não rejeitar H0 e não afirmar nem descartar o efeito. O valor da análise está em dizer isso com clareza e recomendar o experimento com sorteio.
+- **Participação por escolha limita a conclusão.** Sem sorteio, o DiD depende de os grupos terem tendências paralelas, e o teste feito cobre apenas 10 semanas. Uma janela anterior maior fortaleceria essa verificação.
+
+## Ambiente
+
+Desenvolvido no Databricks Free Edition, com o repositório conectado ao GitHub por Git folder. O notebook usa células SQL e Python.
+
+Para reproduzir:
+
+1. Crie uma conta gratuita no Databricks Free Edition.
+2. Obtenha os sete CSVs no material do desafio prático do curso da PM3.
+3. Carregue cada CSV como tabela (Catalog > Create table > upload), no catálogo `workspace` e no schema `pm3`, com o mesmo nome do arquivo sem a extensão: `activities_dataset`, `challenges_dataset`, `desafio_usuario_dataset`, `user_app`, `user_plan`, `users_dataset` e `weekly_gym_visits_aggregated_dataset`.
+4. Importe o repositório por uma Git folder e execute `desafio_pm3.ipynb` em ordem.
 
 ## Ferramentas e conteúdo
 
 Databricks, SQL, Python (PySpark e pandas).
 
-- `desafio_pm3.ipynb`: notebook com a análise (exportado sem as saídas das células).
+- `desafio_pm3.ipynb`: notebook com a análise, exportado sem as saídas das células.
